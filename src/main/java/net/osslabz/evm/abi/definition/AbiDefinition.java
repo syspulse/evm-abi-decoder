@@ -194,7 +194,6 @@ public class AbiDefinition extends ArrayList<AbiDefinition.Entry> {
         public byte[] fingerprintSignature() {
             String s = formatSignature();
             byte[] sig = HashUtil.hashAsKeccak(s.getBytes());
-            System.err.println(">>>>>>>>>>>>>>>>>>>>>>> '"+s+"': "+Hex.toHexString(sig).substring(0,8));
             return sig;
         }
 
