@@ -553,47 +553,44 @@ public class AbiDecoderTest {
     @Test
     public void test_tuple3() throws URISyntaxException, IOException {
         String funcName = "func";
-        String abiJson = """
-[
-  {                       
-    "inputs": [         
-      {                
-        "name": "_value0",
-        "type": "tuple",      
-        "components": [      
-          { 
-            "name": "_value0",
-            "type": "uint256" 
-          },                
-          { 
-            "name": "_value1",
-            "type": "string"  
-          },                
-          {                
-            "name": "_value2",
-            "type": "tuple",      
-            "components": [  
-              { 
-                "name": "_value0",
-                "type": "int"     
-              },                 
-              {
-                "name": "_value1",
-                "type": "address"
-              }
-            ]
-          }
-        ]
-      }
-    ],
-    "outputs": [
-       
-    ],
-    "name": "func",
-    "type": "function"
-  }
-]
-""";
+        String abiJson = "[" +
+    "{" +
+        "\"inputs\":[" +
+            "{" +
+                "\"name\":\"_value0\"," +
+                "\"type\":\"tuple\"," +
+                "\"components\":[" +
+                    "{" +
+                        "\"name\":\"_value0\"," +
+                        "\"type\":\"uint256\"" +
+                    "}," +
+                    "{" +
+                        "\"name\":\"_value1\"," +
+                        "\"type\":\"string\"" +
+                    "}," +
+                    "{" +
+                        "\"name\":\"_value2\"," +
+                        "\"type\":\"tuple\"," +
+                        "\"components\":[" +
+                            "{" +
+                                "\"name\":\"_value0\"," +
+                                "\"type\":\"int\"" +
+                            "}," +
+                            "{" +
+                                "\"name\":\"_value1\"," +
+                                "\"type\":\"address\"" +
+                            "}" +
+                        "]" +
+                    "}" +
+                "]" +
+            "}" +
+        "]," +
+        "\"outputs\":[]," +
+        "\"name\":\"func\"," +
+        "\"type\":\"function\"" +
+    "}" +
+"]";
+
         AbiDecoder decoder = new AbiDecoder(new StringBufferInputStream(abiJson));
         DecodedFunctionCall decode = decoder.decodeFunctionCall(
             "d3279aa2" + 

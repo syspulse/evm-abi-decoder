@@ -15,7 +15,7 @@
 
     <properties>
         <osslabz.encoding>UTF-8</osslabz.encoding>
-        <osslabz.java.version>21</osslabz.java.version>
+        <osslabz.java.version>11</osslabz.java.version>
 
         <project.build.sourceEncoding>${osslabz.encoding}</project.build.sourceEncoding>
         <project.reporting.outputEncoding>${osslabz.encoding}</project.reporting.outputEncoding>
@@ -198,8 +198,8 @@
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.13.0</version>
                 <configuration>
-                    <source>21</source>
-                    <target>21</target>
+                    <source>11</source>
+                    <target>11</target>
                     <!-- <release>${maven.compiler.release}</release> -->
                     <annotationProcessorPaths>
                         <path>
