@@ -1,6 +1,7 @@
 package net.osslabz.evm.abi.decoder;
 
 import lombok.Data;
+import net.osslabz.evm.abi.definition.SolObject;
 import net.osslabz.evm.abi.util.ByteUtil;
 
 import java.util.ArrayList;
@@ -50,27 +51,38 @@ public class DecodedFunctionCall {
     public static class Param {
         private String name;
         private String type;
-        private Object value;
+        private SolObject value;
 
-        public Param(String name, String type, Object value) {
+        public Param(String name, String type, SolObject value) {
             this.name = name;
             this.type = type;
-            if (value instanceof byte[]) {
-                this.value = "0x" + ByteUtil.toHexString((byte[]) value);
-            } else if (value instanceof Object[]) {
-                Object[] valueAsObjectArray = (Object[]) value;
-                this.value = new Object[valueAsObjectArray.length];
-                for (int i = 0; i < valueAsObjectArray.length; i++) {
-                    Object o = valueAsObjectArray[i];
-                    ((Object[]) this.value)[i] = o instanceof byte[] ? "0x" + ByteUtil.toHexString((byte[]) o) : o;
-                }
-            } else {
-                this.value = value;
-            }
+
+            // if (value instanceof byte[]) {
+            //     this.value = "0x" + ByteUtil.toHexString((byte[]) value);
+            // } else if (value instanceof Object[]) {
+            //     Object[] valueAsObjectArray = (Object[]) value;
+            //     this.value = new Object[valueAsObjectArray.length];
+            //     for (int i = 0; i < valueAsObjectArray.length; i++) {
+            //         Object o = valueAsObjectArray[i];
+            //         ((Object[]) this.value)[i] = o instanceof byte[] ? "0x" + ByteUtil.toHexString((byte[]) o) : o;
+            //     }
+            // } 
+            // else {
+            //     this.value = value;
+            // }
+            this.value = value;
         }
 
         public String toString() {
-            String valueString = this.value == null ? "null" : (this.value.getClass().isArray() ? Arrays.toString((Object[]) this.value) : this.value.toString());
+            // String valueString = 
+            //     this.value == null ? "null" : 
+            //     (this.value.getClass().isArray() ? 
+            //         Arrays.toString((Object[]) this.value) : 
+            //         this.value instanceof Param ? 
+            //         ((Param)this.value).toString() :
+            //         this.value.toString()
+            //     );
+            String valueString = this.value.toString();
             return this.getClass().getName() + "(name=" + this.name + ", type=" + this.getType() + ", value=" + valueString + ")";
         }
     }

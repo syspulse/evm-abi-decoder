@@ -12,7 +12,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-
 public abstract class SolidityType {
     private final static int Int32Size = 32;
     /**
@@ -63,9 +62,9 @@ public abstract class SolidityType {
      */
     public abstract byte[] encode(Object value);
 
-    public abstract Object decode(byte[] encoded, int offset);
+    public abstract SolObject decode(byte[] encoded, int offset);
 
-    public Object decode(byte[] encoded) {
+    public SolObject decode(byte[] encoded) {
         return decode(encoded, 0);
     }
 
@@ -140,9 +139,9 @@ public abstract class SolidityType {
             return ByteUtil.merge(elems);
         }
 
-        public Object[] decodeTuple(byte[] encoded, int origOffset, int len) {
+        public SolObject[] decodeTuple(byte[] encoded, int origOffset, int len) {
             int offset = origOffset;
-            Object[] ret = new Object[len];
+            SolObject[] ret = new SolObject[len];
 
             for (int i = 0; i < len; i++) {
                 if (elementType.isDynamicType()) {
@@ -187,8 +186,8 @@ public abstract class SolidityType {
         }
 
         @Override
-        public Object[] decode(byte[] encoded, int offset) {
-            return decodeTuple(encoded, offset, size);
+        public SolObject decode(byte[] encoded, int offset) {
+            return new SolObject(getName(), decodeTuple(encoded, offset, size));
         }
 
         @Override
@@ -222,9 +221,9 @@ public abstract class SolidityType {
         }
 
         @Override
-        public Object decode(byte[] encoded, int origOffset) {
+        public SolObject decode(byte[] encoded, int origOffset) {
             int len = IntType.decodeInt(encoded, origOffset).intValue();
-            return decodeTuple(encoded, origOffset + Int32Size, len);
+            return new SolObject(getName(), decodeTuple(encoded, origOffset + Int32Size, len));
         }
 
         @Override
@@ -259,11 +258,11 @@ public abstract class SolidityType {
         }
 
         @Override
-        public Object decode(byte[] encoded, int offset) {
+        public SolObject decode(byte[] encoded, int offset) {
             int len = IntType.decodeInt(encoded, offset).intValue();
-            if (len == 0) return new byte[0];
+            if (len == 0) return new SolObject("bytes", new byte[0]);
             offset += Int32Size;
-            return Arrays.copyOfRange(encoded, offset, offset + len);
+            return new SolObject("bytes", Arrays.copyOfRange(encoded, offset, offset + len));
         }
 
         @Override
@@ -284,8 +283,8 @@ public abstract class SolidityType {
         }
 
         @Override
-        public Object decode(byte[] encoded, int offset) {
-            return new String((byte[]) super.decode(encoded, offset), StandardCharsets.UTF_8);
+        public SolObject decode(byte[] encoded, int offset) {
+            return new SolObject("string", new String((byte[]) super.decode(encoded, offset).getValue(), StandardCharsets.UTF_8));
         }
     }
 
@@ -319,8 +318,8 @@ public abstract class SolidityType {
         }
 
         @Override
-        public Object decode(byte[] encoded, int offset) {
-            return decodeBytes32(encoded, offset);
+        public SolObject decode(byte[] encoded, int offset) {
+            return new SolObject("bytes32", decodeBytes32(encoded, offset));
         }
     }
 
@@ -345,9 +344,9 @@ public abstract class SolidityType {
         }
 
         @Override
-        public Object decode(byte[] encoded, int offset) {
-            BigInteger bi = (BigInteger) super.decode(encoded, offset);
-            return ByteUtil.bigIntegerToBytes(bi, 20);
+        public SolObject decode(byte[] encoded, int offset) {
+            BigInteger bi = (BigInteger) super.decode(encoded, offset).getValue();
+            return new SolObject("address", ByteUtil.bigIntegerToBytes(bi, 20));
         }
     }
 
@@ -406,8 +405,8 @@ public abstract class SolidityType {
         }
 
         @Override
-        public Object decode(byte[] encoded, int offset) {
-            return decodeInt(encoded, offset);
+        public SolObject decode(byte[] encoded, int offset) {
+            return new SolObject("int", decodeInt(encoded, offset));
         }
 
         @Override
@@ -450,8 +449,8 @@ public abstract class SolidityType {
         }
 
         @Override
-        public Object decode(byte[] encoded, int offset) {
-            return decodeInt(encoded, offset);
+        public SolObject decode(byte[] encoded, int offset) {
+            return new SolObject("uint", decodeInt(encoded, offset));
         }
     }
 
@@ -467,11 +466,12 @@ public abstract class SolidityType {
         }
 
         @Override
-        public Object decode(byte[] encoded, int offset) {
-            return ((Number) super.decode(encoded, offset)).intValue() != 0;
+        public SolObject decode(byte[] encoded, int offset) {
+            return new SolObject("bool", ((Number) super.decode(encoded, offset).getValue()).intValue() != 0);
         }
     }
 
+    
     @Getter
     public static class TupleType extends SolidityType {
 
@@ -505,9 +505,10 @@ public abstract class SolidityType {
         }
 
         @Override
-        public Object decode(byte[] encoded, int origOffset) {
+        public SolObject decode(byte[] encoded, int origOffset) {
             int offset = origOffset;
-            Object[] ret = new Object[types.size()];
+            //Object[] ret = new Object[types.size()];
+            SolObject[] ret = new SolObject[types.size()];
 
             for (int i = 0; i < types.size(); i++) {
                 SolidityType elementType = types.get(i);
@@ -518,7 +519,7 @@ public abstract class SolidityType {
                 }
                 offset += elementType.getFixedSize();
             }
-            return ret;
+            return new SolObject("tuple", ret);
         }
     }
 

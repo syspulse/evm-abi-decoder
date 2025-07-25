@@ -2,6 +2,7 @@ package net.osslabz.evm.abi.decoder;
 
 import lombok.Getter;
 import net.osslabz.evm.abi.definition.AbiDefinition;
+import net.osslabz.evm.abi.definition.SolObject;
 import org.bouncycastle.util.encoders.Hex;
 
 import java.io.IOException;
@@ -59,11 +60,17 @@ public class AbiDecoder {
         AbiDefinition.Function abiFunction = (AbiDefinition.Function) abiEntry;
 
         List<DecodedFunctionCall.Param> params = new ArrayList<>(abiFunction.inputs.size());
-        List<?> decoded = abiFunction.decode(Hex.decode(inputNoPrefix));
+        List<SolObject> decoded = abiFunction.decode(Hex.decode(inputNoPrefix));
 
         for (int i = 0; i < decoded.size(); i++) {
             AbiDefinition.Entry.Param paramDefinition = abiFunction.inputs.get(i);
-            DecodedFunctionCall.Param param = new DecodedFunctionCall.Param(paramDefinition.getName(), paramDefinition.getType().getName(), decoded.get(i));
+            DecodedFunctionCall.Param param = new DecodedFunctionCall.Param(
+                paramDefinition.getName(), 
+                //paramDefinition.getType().getName(), 
+                decoded.get(i).getTypeName(),
+                //decoded.get(i).getValue()
+                decoded.get(i)
+            );
             params.add(param);
         }
         return new DecodedFunctionCall(abiFunction.name, params);
@@ -125,15 +132,18 @@ public class AbiDecoder {
         } else {
             if (abiEntry instanceof AbiDefinition.Event) {
                 AbiDefinition.Event abiEvent = (AbiDefinition.Event) abiEntry;
-                List<?> decoded = abiEvent.decode(hexBytes(data), topics
+                List<SolObject> decoded = abiEvent.decode(hexBytes(data), topics
                         .stream()
                         .map(AbiDecoder::hexBytes)
                         .toArray(byte[][]::new));
                 List<DecodedFunctionCall.Param> params = new ArrayList<>(abiEvent.inputs.size());
                 for (int i = 0; i < decoded.size(); i++) {
                     AbiDefinition.Entry.Param paramDefinition = abiEvent.inputs.get(i);
-                    DecodedFunctionCall.Param param = new DecodedFunctionCall.Param(paramDefinition.getName(), paramDefinition.getType()
-                            .getName(), decoded.get(i));
+                    DecodedFunctionCall.Param param = new DecodedFunctionCall.Param(
+                        paramDefinition.getName(), 
+                        paramDefinition.getType().getName(), 
+                        decoded.get(i)
+                    );
                     params.add(param);
                 }
                 return new DecodedFunctionCall(abiEvent.name, params);

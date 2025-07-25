@@ -2,6 +2,7 @@ package net.osslabz.evm.abi.definition;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
@@ -14,6 +15,7 @@ import net.osslabz.evm.abi.util.HashUtil;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.Predicate;
 import org.apache.commons.lang3.StringUtils;
+import org.bouncycastle.util.encoders.Hex;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -190,7 +192,10 @@ public class AbiDefinition extends ArrayList<AbiDefinition.Entry> {
         }
 
         public byte[] fingerprintSignature() {
-            return HashUtil.hashAsKeccak(formatSignature().getBytes());
+            String s = formatSignature();
+            byte[] sig = HashUtil.hashAsKeccak(s.getBytes());
+            System.err.println(">>>>>>>>>>>>>>>>>>>>>>> '"+s+"': "+Hex.toHexString(sig).substring(0,8));
+            return sig;
         }
 
         public byte[] encodeSignature() {
@@ -216,12 +221,12 @@ public class AbiDefinition extends ArrayList<AbiDefinition.Entry> {
 
             private List<Param> components;
 
-            public static List<?> decodeList(List<Param> params, byte[] encoded) {
-                List<Object> result = new ArrayList<>(params.size());
+            public static List<SolObject> decodeList(List<Param> params, byte[] encoded) {
+                List<SolObject> result = new ArrayList<>(params.size());
 
                 int offset = 0;
                 for (Param param : params) {
-                    Object decoded = param.type.isDynamicType()
+                    SolObject decoded = param.type.isDynamicType()
                             ? param.type.decode(encoded, decodeInt(encoded, offset).intValue())
                             : param.type.decode(encoded, offset);
                     result.add(decoded);
@@ -245,7 +250,7 @@ public class AbiDefinition extends ArrayList<AbiDefinition.Entry> {
             super(null, null, "", inputs, outputs, Type.constructor, false);
         }
 
-        public List<?> decode(byte[] encoded) {
+        public List<SolObject> decode(byte[] encoded) {
             return Param.decodeList(inputs, encoded);
         }
 
@@ -302,7 +307,7 @@ public class AbiDefinition extends ArrayList<AbiDefinition.Entry> {
             return ByteUtil.merge(bb);
         }
 
-        public List<?> decode(byte[] encoded) {
+        public List<SolObject> decode(byte[] encoded) {
             return Param.decodeList(inputs, subarray(encoded, ENCODED_SIGN_LENGTH, encoded.length));
         }
 
@@ -339,24 +344,24 @@ public class AbiDefinition extends ArrayList<AbiDefinition.Entry> {
             super(anonymous, null, name, inputs, outputs, Type.event, false);
         }
 
-        public List<?> decode(byte[] data, byte[][] topics) {
-            List<Object> result = new ArrayList<>(inputs.size());
+        public List<SolObject> decode(byte[] data, byte[][] topics) {
+            List<SolObject> result = new ArrayList<SolObject>(inputs.size());
 
             byte[][] argTopics = anonymous ? topics : subarray(topics, 1, topics.length);
             List<Param> indexedParams = filteredInputs(true);
-            List<Object> indexed = new ArrayList<>();
+            List<SolObject> indexed = new ArrayList<>();
             for (int i = 0; i < indexedParams.size(); i++) {
-                Object decodedTopic;
+                SolObject decodedTopic;
                 if (indexedParams.get(i).type.isDynamicType()) {
                     // If arrays (including string and bytes) are used as indexed arguments,
                     // the Keccak-256 hash of it is stored as topic instead.
-                    decodedTopic = SolidityType.Bytes32Type.decodeBytes32(argTopics[i], 0);
+                    decodedTopic = new SolObject("bytes32",SolidityType.Bytes32Type.decodeBytes32(argTopics[i], 0));
                 } else {
                     decodedTopic = indexedParams.get(i).type.decode(argTopics[i]);
                 }
                 indexed.add(decodedTopic);
             }
-            List<?> notIndexed = Param.decodeList(filteredInputs(false), data);
+            List<SolObject> notIndexed = Param.decodeList(filteredInputs(false), data);
 
             for (Param input : inputs) {
                 result.add(input.indexed ? indexed.remove(0) : notIndexed.remove(0));
