@@ -35,7 +35,8 @@ public abstract class SolidityType {
         if ("bytes".equals(typeName)) return new BytesType();
         if ("function".equals(typeName)) return new FunctionType();
         if ("tuple".equals(typeName)) return new TupleType();
-        if (typeName.startsWith("bytes")) return new Bytes32Type(typeName);
+        //if (typeName.startsWith("bytes")) return new Bytes32Type(typeName);
+        if (typeName.startsWith("bytes")) return new BytesNType(typeName);
         throw new RuntimeException("Unknown type: " + typeName);
     }
 
@@ -320,6 +321,26 @@ public abstract class SolidityType {
         @Override
         public SolObject decode(byte[] encoded, int offset) {
             return new SolObject("bytes32", decodeBytes32(encoded, offset));
+        }
+    }
+
+    public static class BytesNType extends Bytes32Type {
+        private int size;
+        
+        public BytesNType(String s) {
+            super(s);
+
+            String n = s.substring(5);
+            if(n.isBlank()) {
+                this.size = -1;
+            } else {
+                this.size = Integer.parseInt(n);
+            }            
+        }
+        
+        @Override
+        public SolObject decode(byte[] encoded, int offset) {
+            return new SolObject("bytes" + (size == -1 ? "" : size), decodeBytes32(encoded, offset));
         }
     }
 
