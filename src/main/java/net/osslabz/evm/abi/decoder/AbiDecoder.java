@@ -39,6 +39,14 @@ public class AbiDecoder {
         }
     }
 
+    public AbiDefinition getAbi() {
+        return this.abi;
+    }
+
+    public Map<String, AbiDefinition.Entry> getMethodSignatures() {
+        return this.methodSignatures;
+    }
+
     public DecodedFunctionCall decodeFunctionCall(String inputData) {
         if (inputData == null || (inputData.startsWith("0x") && inputData.length() < 10) || inputData.length() < 8) {
             throw new IllegalArgumentException("Can't decode invalid input '" + inputData + "'.");

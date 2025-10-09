@@ -138,6 +138,34 @@ public class AbiDefinition extends ArrayList<AbiDefinition.Entry> {
             this.payable = payable;
         }
 
+        public List<Param> getInputs() {
+            return inputs;
+        }
+
+        public List<Param> getOutputs() {
+            return outputs;
+        }
+
+        public Type getType() {
+            return type;
+        }
+
+        public Boolean getPayable() {
+            return payable;
+        }
+
+        public Boolean getAnonymous() {
+            return anonymous;
+        }
+
+        public Boolean getConstant() {
+            return constant;
+        }
+
+        public String getName() {
+            return name;
+        }
+
         @JsonCreator
         public static Entry create(@JsonProperty("anonymous") boolean anonymous,
                                    @JsonProperty("constant") boolean constant,
@@ -216,7 +244,7 @@ public class AbiDefinition extends ArrayList<AbiDefinition.Entry> {
         public static class Param {
             private Boolean indexed;
             private String name;
-            private SolidityType type;
+            private SolidityType    type;
 
             private List<Param> components;
 
